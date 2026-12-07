@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>
+try { void window.indexedDB; } catch (e) {}
+try { Object.defineProperty(window, "indexedDB", { value: undefined, configurable: true }); } catch (e) {}
+</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rocket League web port (unofficial)</title>
   <link rel="icon" href="https://cdn.jsdelivr.net/gh/squidward5/rl-webport@favicon-v1/favicon.ico">
