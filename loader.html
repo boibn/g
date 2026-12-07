@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loading</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; }
+  #msg {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font: 200 22px system-ui, -apple-system, "Segoe UI", "Helvetica Neue", sans-serif;
+    color: #fff;
+    text-align: center;
+    padding: 20px;
+  }
+  #msg.loading::after {
+    content: "";
+    display: inline-block;
+    width: 1.5em;
+    text-align: left;
+    animation: dots 1.2s steps(4, end) infinite;
+  }
+  @keyframes dots {
+    0%   { content: ""; }
+    25%  { content: "."; }
+    50%  { content: ".."; }
+    75%  { content: "..."; }
+  }
+</style>
+</head>
+<body>
+<div id="msg" class="loading">Loading</div>
+
+<script>
+const FILE = "webcraft.html";
+const PARTS = [1, 2, 3, 4];
+const SOURCES = [
+  "https://cdn.jsdelivr.net/gh/boibn/g@main/",
+  "https://raw.githubusercontent.com/boibn/g/main/"
+];
+
+async function loadFrom(base) {
+  const blobs = [];
+  for (const n of PARTS) {
+    const res = await fetch(base + FILE + ".part" + n);
+    if (!res.ok) throw new Error("part " + n + " HTTP " + res.status);
+    blobs.push(await res.blob()); // raw bytes, joined in order
+  }
+  return new Blob(blobs, { type: "text/html" });
+}
+
+(async () => {
+  const msg = document.getElementById("msg");
+  let blob = null;
+
+  for (const base of SOURCES) {
+    try { blob = await loadFrom(base); break; } catch (e) { console.warn(base, e); }
+  }
+
+  if (!blob) {
+    msg.classList.remove("loading");
+    msg.textContent = "Failed to load. Check your connection and refresh.";
+    return;
+  }
+
+  // Open the combined HTML as a blob URL in this same tab
+  location.href = URL.createObjectURL(blob);
+})();
+</script>
+</body>
+</html>
